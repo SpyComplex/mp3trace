@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Metadata: the ID3v2 tag, the tags at the end of the file, and the Xing/LAME header.
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "mp3trace.h"
 
@@ -111,9 +112,11 @@ void header_read(const unsigned char *frame, int length, int side_info, size_t m
   if (fields & 4) p += 100;
   if (fields & 8) p += 4;
   if (end - p < 36 || p[0] < 'A' || p[0] > 'z') return;
-  h->lame = 1;
   for (int i = 0; i < 9 && p[i] >= 32 && p[i] < 127; i++) h->encoder[i] = p[i];
   for (int i = strlen(h->encoder); i > 0 && h->encoder[i - 1] == ' ';) h->encoder[--i] = 0;
+  // Before 3.90, LAME wrote a longer version here, such as "LAME3.89 (beta)", and no settings.
+  if (!strncmp(h->encoder, "LAME3.", 6) && atoi(h->encoder + 6) < 90) return;
+  h->lame = 1;
   h->method = METHOD[p[9] & 15];
   h->lowpass = p[10] * 100;
   h->kbps = p[20];

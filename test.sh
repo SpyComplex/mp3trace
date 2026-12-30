@@ -47,6 +47,7 @@ tail -c 300000 no-header.mp3 > cut-start.mp3
 { head -c 200000 192.mp3; tail -c +300001 192.mp3; } > bytes-missing.mp3
 cp 192.mp3 changed-byte.mp3; printf 'XYZ' | dd of=changed-byte.mp3 bs=1 seek=250300 conv=notrunc status=none
 cp 320.mp3 no-checksums.mp3; head -c 8 /dev/zero | dd of=no-checksums.mp3 bs=1 seek=184 conv=notrunc status=none
+cp v0.mp3 old-lame.mp3; printf 'LAME3.89 (beta)' | dd of=old-lame.mp3 bs=1 seek=156 conv=notrunc status=none
 head -c -100 no-header.mp3 > last-frame.mp3
 head -c 100000 a.wav > not-mp3.mp3
 
@@ -73,6 +74,7 @@ check DAMAGED "frames are missing" bytes-missing.mp3
 check OK "the start was cut off" cut-start.mp3
 check OK "the audio data was changed" changed-byte.mp3
 check OK "no checksums" no-checksums.mp3
+check OK "VBR, LAME 3.89" old-lame.mp3
 check OK "the last frame is not complete" last-frame.mp3
 check "error" "not an MP3 file" not-mp3.mp3
 option=--deep

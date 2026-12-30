@@ -98,7 +98,7 @@ void mp3_compare(const Mp3File *f, Findings *out) {
   if (f->deep.codec) add(out, RE_ENCODED, "the audio was in %s format before (%d Hz)", f->deep.codec, f->deep.rate);
   compare_header(f, out);
   compare_tags(f, out);
-  if (f->gaps) add(out, DAMAGED, "%ld bytes in %d places are not MP3 frames", f->junk, f->gaps);
+  if (f->gaps) add(out, DAMAGED, "%ld bytes in %d place%s are not MP3 frames", f->junk, f->gaps, f->gaps == 1 ? "" : "s");
   if (f->lost) add(out, DAMAGED, "%d frames need data that is not in the file", f->lost);
   if (f->truncated && !(f->header.frames >= 0 && f->frames < f->header.frames - 1))
     add(out, NOTE, "the last frame is not complete");
